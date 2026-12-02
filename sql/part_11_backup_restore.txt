@@ -1,0 +1,18 @@
+# PowerShell; adjust host, account, password and PostgreSQL bin path.
+$env:PGPASSWORD = 'YOUR_PASSWORD'
+pg_dump -h localhost -p 5432 -U postgres -d "Car Sales" `
+  --format=custom --blobs --section=pre-data --section=data --section=post-data `
+  --file="./backup/car_sales_project.dump"
+createdb -h localhost -p 5432 -U postgres "Car Sales Restored"
+pg_restore -h localhost -p 5432 -U postgres `
+  --dbname="Car Sales Restored" --clean --if-exists --no-owner `
+  "./backup/car_sales_project.dump"
+# In psql, run these checks against BOTH databases:
+SELECT current_database();
+SELECT schemaname,tablename FROM pg_tables
+WHERE schemaname='public' ORDER BY tablename;
+SELECT COUNT(*) AS car_rows FROM Car;
+SELECT car_id,car_model,car_brand,year,price,status FROM Car ORDER BY car_id;
+-- pgAdmin alternative: Backup > Custom; on Data Options enable Blobs,
+-- Enable Pre-data, Data, and Post-data sections; include Blobs. Restore to a new database.
+
