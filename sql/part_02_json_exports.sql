@@ -1,0 +1,4 @@
+-- Part 2: JSON exports to client-side files with psql \copy.
+\copy (SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY c.price),'[]'::jsonb)::text FROM Car c WHERE c.price < 30000) TO 'data/part2_cars_under_30000.json' WITH (FORMAT TEXT,ENCODING 'UTF8');
+\copy (SELECT COALESCE(jsonb_agg(jsonb_build_object('customer_id',cu.customer_id,'name',concat_ws(' ',cu.first_name,cu.last_name),'email',cu.email,'purchases',COALESCE((SELECT jsonb_agg(jsonb_build_object('sale_id',s.sale_id,'date',s.sale_date,'price',s.price,'car',jsonb_build_object('brand',c.car_brand,'model',c.car_model)) ORDER BY s.sale_date) FROM Sales s JOIN Car c USING(car_id) WHERE s.customer_id=cu.customer_id),'[]'::jsonb)) ORDER BY cu.customer_id),'[]'::jsonb)::text FROM Customer cu) TO 'data/part2_customers_purchases.json' WITH (FORMAT TEXT,ENCODING 'UTF8');
+
