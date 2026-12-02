@@ -1,37 +1,49 @@
-# Advanced Database Theory project (Parts 0-11)
+# Advanced Database Project
 
-This repository contains the combined project report, PostgreSQL scripts for Parts 0-10, backup/restore commands for Part 11, and the supplied 50,000-row Car Sales CSV/JSON dataset. The combined report preserves the submitted Parts 0-6 document and adds Parts 7-11.
+This folder contains the PostgreSQL coursework project for Parts 0–11. The report describes the car dealership database and includes SQL examples and screenshots. The scripts and supplied dataset are organized below.
 
 ## Contents
 
-- `Project_Part0-11.docx` — combined report with SQL/commands and screenshot guidance.
-- `ProjectAdv.sql` — psql master entry point that runs the component scripts in order.
-- `sql/part_00_schema_seed.sql` — project schema and sample rows.
-- `sql/part_01_csv_exports.sql` — CSV exports (run with `psql`, because it uses `\\copy`).
-- `sql/part_02_json_exports.sql` — JSON exports (run with `psql`).
-- `sql/part_03_window_functions.sql` and `part_04_window_functions_continued.sql` — Parts 3-4.
-- `sql/part_05_roles.sql` and `part_05_06_roles_privileges.sql` — Parts 5-6.
-- `sql/part_07_transactions.sql` through `part_10_activity_monitoring.sql` — Parts 7-10.
-- `sql/part_11_backup_restore.txt` — backup/restore instructions and checks.
-- `backup_restore.ps1` — PowerShell backup and restore commands for Part 11.
-- `data/car_sales_data.csv` and `data/car_sales_data.json` — supplied source dataset files (50,000 records).
+- `Project_Report.docx` — complete report for Parts 0–11.
+- `ProjectAdv.sql` — master `psql` script for Parts 0–10.
+- `sql/part_00_schema_seed.sql` — schema and sample rows.
+- `sql/part_01_csv_exports.sql` and `sql/part_02_json_exports.sql` — CSV and JSON exports.
+- `sql/part_03_window_functions.sql` and `sql/part_04_window_functions_continued.sql` — window-function queries.
+- `sql/part_05_roles.sql` and `sql/part_05_06_roles_privileges.sql` — roles and privileges.
+- `sql/part_07_transactions.sql` through `sql/part_10_activity_monitoring.sql` — transactions, indexes, catalogs, and monitoring.
+- `sql/part_11_backup_restore.txt`, `sql/part_11_verification.sql`, and `backup_restore.ps1` — backup and recovery guidance.
+- `data/car_sales_data.csv` and `data/car_sales_data.json` — supplied source datasets with 50,000 records each.
 
-## Setup
+## Run Parts 0–10
 
-1. Install PostgreSQL and the `psql`, `pg_dump`, `pg_restore`, and `createdb` command-line tools.
-2. Create and connect to the project database. Run as a database administrator:
+Install PostgreSQL and its command-line tools. Create the database as an administrator:
 
-   ```sql
-   CREATE DATABASE "Car Sales";
-   ```
+```sql
+CREATE DATABASE "Car Sales";
+```
 
-3. From this repository folder, run `psql -d "Car Sales" -f ProjectAdv.sql`. If your account cannot create roles or extensions, run Parts 0-4 first as the owner, then ask an administrator to execute the role and monitoring setup.
-4. `ProjectAdv.sql` runs the sample transaction, which sells car 1 and decrements stock row 501. Run it only once on a fresh database. To repeat all work, recreate the database from step 2.
-5. `\\copy` writes files on the computer running `psql` into `data/`. For the sample CSV filters to return rows, the sample customer emails should use Gmail addresses and the December sale rows should match the brands in the query. The supplied source CSV/JSON are separate 50,000-row files; they are not automatically imported into the normalized project schema.
+From this folder, run the master script once against the fresh database:
 
-## Notes on actual results
+```powershell
+psql -d "Car Sales" -f ProjectAdv.sql
+```
 
-Parts 8-10 depend on the installed PostgreSQL version, table statistics, role privileges, extension configuration, and data. The report supplies queries and explains what to inspect but does not claim timings or output rows that were not measured on the user's database. Capture actual results when the database is run.
+Part 7 adds a sale and updates the car and stock records, so recreate the database before running the full script again. Parts 5–6 require role-management privileges. Part 10 requires `pg_stat_statements` in `shared_preload_libraries` and a server restart. If your account lacks these permissions, ask a database administrator to run those setup scripts.
 
-For Part 11, set a local password in your shell rather than committing it. The backup script uses a custom archive with the three sections (`--section=pre-data`, `--section=data`, `--section=post-data`) and includes large objects (`--blobs`) and restores into a separate database for comparison. The repository is intended to remain private because the report includes sample customer contact fields.
+## Part 1 and Part 2 exports
+
+The export scripts use `psql` `\copy`, which writes files on the computer running `psql` into this folder's `data/` directory. Running the scripts creates:
+
+- `data/part1_sales_export.csv`
+- `data/part1_employee_stats.csv`
+- `data/part2_cars_under_30000.json`
+- `data/part2_customers_purchases.json`
+
+The supplied 50,000-record CSV and JSON files are source datasets; they are not automatically imported into the normalized project tables. The sample CSV queries may return no rows if the project tables do not contain matching sales and customer email addresses.
+
+## Part 11 backup and recovery
+
+Use `backup_restore.ps1` or follow `sql/part_11_backup_restore.txt`. Set the database connection values and password locally before running the commands. Do not commit a real password. Restore into a separate database and use `sql/part_11_verification.sql` to compare the original and restored data.
+
+Execution plans, timings, and monitoring output depend on the local PostgreSQL version, configuration, data, and permissions. Record results from the database where the project is run.
 
